@@ -1,0 +1,14 @@
+global:
+  loglevel: INFO
+
+message:
+  driver: kafka
+  host: kafka
+  port: 9092
+  group_id: pla
+
+database:
+  driver: mongo
+  host: mongo
+  port: 27017
+  name: osm

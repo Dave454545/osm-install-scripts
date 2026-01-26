@@ -1,0 +1,22 @@
+vnfd:
+  description: KNF with one KDU using a helm-chart for nginx
+  df:
+  - id: default-df
+  ext-cpd:
+  - id: mgmt-ext
+    k8s-cluster-net: mgmtnet
+  id: nginx_knf
+  k8s-cluster:
+    nets:
+    - id: mgmtnet
+  kdu:
+  - name: nginx
+    helm-chart: bitnami/nginx
+  mgmt-cp: mgmt-ext
+  product-name: nginx_knf
+  provider: LAAS
+  version: 1.0
+  modifiable-attributes:
+    metadata:
+    - "CPU:100m"
+    - "RAM:500Mi"
