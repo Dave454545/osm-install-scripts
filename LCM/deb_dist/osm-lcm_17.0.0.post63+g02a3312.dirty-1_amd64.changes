@@ -1,0 +1,35 @@
+Format: 1.8
+Date: Mon, 26 Jan 2026 11:47:56 +0000
+Source: osm-lcm
+Binary: python3-osm-lcm
+Built-For-Profiles: noudeb
+Architecture: source all
+Version: 17.0.0.post63+g02a3312.dirty-1
+Distribution: unstable
+Urgency: low
+Maintainer: ETSI OSM <osmsupport@etsi.org>
+Changed-By: ETSI OSM <osmsupport@etsi.org>
+Description:
+ python3-osm-lcm - OSM Life Cycle Management module
+Changes:
+ osm-lcm (17.0.0.post63+g02a3312.dirty-1) unstable; urgency=low
+ .
+   * source package automatically created by stdeb 0.11.0
+Checksums-Sha1:
+ 1d707abc2bc750aee889815a8163090c8ad23327 1042 osm-lcm_17.0.0.post63+g02a3312.dirty-1.dsc
+ 231c8254e1ff38fb3105108a2bb87d254c7d4324 327403 osm-lcm_17.0.0.post63+g02a3312.dirty.orig.tar.gz
+ aa73f1ef9acb3211d998d70c078cb8d6e1483496 1056 osm-lcm_17.0.0.post63+g02a3312.dirty-1.debian.tar.xz
+ e4adf5bc484a0f763eaef7ff873aa23bf7e90e89 6963 osm-lcm_17.0.0.post63+g02a3312.dirty-1_amd64.buildinfo
+ 2aefc08b3a54486ab304d11f9ca827b7595f3136 233040 python3-osm-lcm_17.0.0.post63+g02a3312.dirty-1_all.deb
+Checksums-Sha256:
+ db737574b4ccea76531deadc89863fc967ab2f477615367bdf5fef2f87b5513f 1042 osm-lcm_17.0.0.post63+g02a3312.dirty-1.dsc
+ 22163ca0b2e8dbcc9f85b3b8e9a8ffaac04899d9e9b0e3a20ed2855e592535a9 327403 osm-lcm_17.0.0.post63+g02a3312.dirty.orig.tar.gz
+ e7468e73a8b56c8b016091285d482507b223348904ab990fefddb952ab04b01f 1056 osm-lcm_17.0.0.post63+g02a3312.dirty-1.debian.tar.xz
+ 9cc6d25bd9b0c1e7cadfcf3e020b72a8b50d45ffc0b32062e511fb5b980ee4b6 6963 osm-lcm_17.0.0.post63+g02a3312.dirty-1_amd64.buildinfo
+ 021e05047fee87a5a9e00f70f1ba1487367e04c34d7905634456f6fbd6f644e9 233040 python3-osm-lcm_17.0.0.post63+g02a3312.dirty-1_all.deb
+Files:
+ 28aef1a452c613c4649345b00d70ef8a 1042 python optional osm-lcm_17.0.0.post63+g02a3312.dirty-1.dsc
+ 1a4c5e33ea3e993871ec1bb7ecc37a42 327403 python optional osm-lcm_17.0.0.post63+g02a3312.dirty.orig.tar.gz
+ a214fbbfd2b5f715d3dc56c6212d090f 1056 python optional osm-lcm_17.0.0.post63+g02a3312.dirty-1.debian.tar.xz
+ ac59a9d90ae13694bc4017b2e844d580 6963 python optional osm-lcm_17.0.0.post63+g02a3312.dirty-1_amd64.buildinfo
+ 9f76873ef8ed33f63d459aa260f28d4b 233040 python optional python3-osm-lcm_17.0.0.post63+g02a3312.dirty-1_all.deb

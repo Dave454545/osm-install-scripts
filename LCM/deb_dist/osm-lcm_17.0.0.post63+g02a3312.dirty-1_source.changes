@@ -1,0 +1,29 @@
+Format: 1.8
+Date: Mon, 26 Jan 2026 11:47:56 +0000
+Source: osm-lcm
+Built-For-Profiles: noudeb
+Architecture: source
+Version: 17.0.0.post63+g02a3312.dirty-1
+Distribution: unstable
+Urgency: low
+Maintainer: ETSI OSM <osmsupport@etsi.org>
+Changed-By: ETSI OSM <osmsupport@etsi.org>
+Changes:
+ osm-lcm (17.0.0.post63+g02a3312.dirty-1) unstable; urgency=low
+ .
+   * source package automatically created by stdeb 0.11.0
+Checksums-Sha1:
+ 1d707abc2bc750aee889815a8163090c8ad23327 1042 osm-lcm_17.0.0.post63+g02a3312.dirty-1.dsc
+ 231c8254e1ff38fb3105108a2bb87d254c7d4324 327403 osm-lcm_17.0.0.post63+g02a3312.dirty.orig.tar.gz
+ aa73f1ef9acb3211d998d70c078cb8d6e1483496 1056 osm-lcm_17.0.0.post63+g02a3312.dirty-1.debian.tar.xz
+ 4c8aa8d59b956600387347bacb1fecc82532c5a4 6627 osm-lcm_17.0.0.post63+g02a3312.dirty-1_source.buildinfo
+Checksums-Sha256:
+ db737574b4ccea76531deadc89863fc967ab2f477615367bdf5fef2f87b5513f 1042 osm-lcm_17.0.0.post63+g02a3312.dirty-1.dsc
+ 22163ca0b2e8dbcc9f85b3b8e9a8ffaac04899d9e9b0e3a20ed2855e592535a9 327403 osm-lcm_17.0.0.post63+g02a3312.dirty.orig.tar.gz
+ e7468e73a8b56c8b016091285d482507b223348904ab990fefddb952ab04b01f 1056 osm-lcm_17.0.0.post63+g02a3312.dirty-1.debian.tar.xz
+ c5083da9f93f793b6b860ab347022b4f7499a590d0d060bb6d0645ea0627d1de 6627 osm-lcm_17.0.0.post63+g02a3312.dirty-1_source.buildinfo
+Files:
+ 28aef1a452c613c4649345b00d70ef8a 1042 python optional osm-lcm_17.0.0.post63+g02a3312.dirty-1.dsc
+ 1a4c5e33ea3e993871ec1bb7ecc37a42 327403 python optional osm-lcm_17.0.0.post63+g02a3312.dirty.orig.tar.gz
+ a214fbbfd2b5f715d3dc56c6212d090f 1056 python optional osm-lcm_17.0.0.post63+g02a3312.dirty-1.debian.tar.xz
+ f298918da5e7e020fd35293216d38d3f 6627 python optional osm-lcm_17.0.0.post63+g02a3312.dirty-1_source.buildinfo

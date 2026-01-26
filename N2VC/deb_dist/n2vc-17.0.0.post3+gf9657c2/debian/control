@@ -1,0 +1,34 @@
+Source: n2vc
+Maintainer: OSM Support <osmsupport@etsi.org>
+Section: python
+Priority: optional
+Build-Depends: python3-setuptools, python3-all, debhelper (>= 9)
+Standards-Version: 3.9.1
+Homepage: https://osm.etsi.org/gitweb/?p=osm/N2VC.git;a=tree
+X-Python3-Version: >= 3.5
+
+Package: python3-n2vc
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}
+Description: OSM library implementing common interface towards VCA module
+ # N2VC
+ .
+ ## Objective
+ .
+ The N2VC library provides an OSM-centric interface to the VCA. This enables any OSM module (SO, LCM, osmclient) to use a standard pattern for communicating with Juju and the charms responsible for configuring a VNF.
+ .
+ N2VC relies on the IM module, enforcing compliance with the OSM Information Model.
+ .
+ ## Caveats
+ .
+ This library is in active development for OSM Release FOUR. The interface is subject to change prior to release.
+ .
+ ## Roadmap
+ - Create the N2VC API (in progress)
+ - Create a Python library implementing the N2VC API (in progress)
+ - Implement N2VC API in SO
+ - Implement N2VC API in lcm
+ - Add support for N2VC in OSMClient
+ .
+ ## Requirements
+
