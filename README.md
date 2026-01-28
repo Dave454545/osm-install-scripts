@@ -1,37 +1,63 @@
-# Open Source MANO (OSM) & Service Placement Module (SPM) installation
+# Open Source MANO (OSM) & Service Placement Module (SPM) Installation Guide
 
-## On OSM node
+## Table of Contents
+1. [Prerequisites](#prerequisites)
+2. [OSM Node Setup](#osm-node-setup)
+3. [Local Docker Registry](#local-docker-registry)
+4. [Cluster Setup](#cluster-setup)
+5. [Prometheus Monitoring](#prometheus-monitoring)
+6. [SPM Module Integration](#spm-module-integration)
+7. [Testing Service Placement](#testing-service-placement)
 
-Copy modified OSM repos
+---
 
+## Prerequisites
+- **OSM Node**:
+  - Ubuntu 22.04
+  - 4 CPU cores
+  - 16 GB RAM
+  - 80 GB Disk
+  - Internet access
+- **Cluster Nodes**: Machines to host Kubernetes clusters (i.e., MicroK8s).
+
+---
+
+## OSM Node Setup
+
+### 1. Copy Modified OSM Repositories
 ```bash
 rsync -r . osm@osm:~
 ```
 
-Installation script
-
+### 2. Run Installation Script
 ```bash
-# In this case, -y: no confirmation, -D: local devops path
-# We log the installation output
+# -y: No confirmation, -D: Local devops path
+# Log the installation output
 $osm ./devops/installers/install_osm.sh -y -D devops 2>&1 | tee osm_install.log
 ```
 
-If OSM is working, all pods in `kubectl -n osm get pods` should be `Running`
+### 3. Verify OSM Installation
+Check if all OSM pods are running:
+```bash
+kubectl -n osm get pods
+```
+All pods should be in the `Running` state.
 
-Add line in .bashrc:
-
+### 4. Configure `.bashrc`
+Add the following line to your `.bashrc`:
 ```bash
 export OSM_HOSTNAME=$(kubectl get -n osm -o jsonpath="{.spec.rules[0].host}" ingress nbi-ingress)
 ```
+**Note:** Log out and log back in for changes to take effect.
 
-Might need to logout / relog after this step
+---
 
-## Add docker local repository
+## Local Docker Registry (OSM node)
 
-Install docker if not already present: [link](https://docs.docker.com/engine/install/ubuntu/)
+### 1. Install Docker (if not already installed)
+Follow the [official Docker installation guide](https://docs.docker.com/engine/install/ubuntu/).
 
-Then start repository container:
-
+### 2. Start Local Docker Registry
 ```bash
 docker run -d \
   -p 5000:5000 \
@@ -41,191 +67,192 @@ docker run -d \
   registry:2
 ```
 
-## Setup clusters
+---
 
-On cluster node:
+## Cluster Setup
 
+### 1. Install MicroK8s on Cluster Nodes
 ```bash
 sudo snap install microk8s --classic
 sudo usermod -aG microk8s <user>
-newgrp microk8s     # Or logout / relog
+newgrp microk8s  # Or log out and log back in
+```
+
+### 2. Enable MicroK8s Addons
+```bash
 microk8s enable hostpath-storage
 microk8s enable dns
-microk8s enable metallb:192.168.0.10-192.168.0.25   # Addresses might need to change, works for now
+microk8s enable metallb:192.168.0.10-192.168.0.25  # Adjust IP range as needed
+```
+
+### 3. Generate Kubeconfig
+```bash
 microk8s config > kubeconfig-<id>.yaml
 ```
 
-Move all kubeconfigs to OSM node (e.g. using rsync)
+### 4. Transfer Kubeconfig to OSM Node
+Use `rsync` or `scp` to move `kubeconfig-<id>.yaml` to the OSM node.
 
-On OSM node:
-
+### 5. Register VIM and Cluster in OSM
 ```bash
-# Dummy VIM, need to be replaced by OpenStack VIM creation if we want to setup vitual links
+# Create a dummy VIM (replace with OpenStack VIM if needed)
 osm vim-create --name vim-<id> --user u --password p --tenant p --account_type dummy --auth_url http://localhost/dummy --wait
-# Setup K8s cluster
-osm k8scluster-add cluster-<id> --creds ./kubeconfig-<id>.yaml --init-helm3 --skip-jujubundle --vim vim-<id> --k8s-nets '{k8s_net1: null}' --version <k8s_version> --description='Description.' --wait
+
+# Add Kubernetes cluster to OSM
+osm k8scluster-add cluster-<id> \
+  --creds ./kubeconfig-<id>.yaml \
+  --init-helm3 \
+  --skip-jujubundle \
+  --vim vim-<id> \
+  --k8s-nets '{k8s_net1: null}' \
+  --version <k8s_version> \
+  --description='Description.' \
+  --wait
 ```
 
-## Setup Prometheus monitoring
+---
 
-On cluster node, copy `monitoring/kube-state-metrics.yaml` and `monitoring/node-exporter.yaml`, then:
+## Prometheus Monitoring
 
+### 1. Deploy Monitoring Tools on Cluster Nodes
 ```bash
 microk8s kubectl create namespace monitoring
-microk8s kubectl apply -f node-exporter.yaml
-microk8s kubectl apply -f kube-state-metrics.yaml
+microk8s kubectl apply -f monitoring/node-exporter.yaml
+microk8s kubectl apply -f monitoring/kube-state-metrics.yaml
 ```
 
-On OSM node:
-
-Edit OSM prometheus configmap:
-
+### 2. Configure OSM Prometheus
+Edit the OSM Prometheus configmap:
 ```bash
 kubectl -n osm edit cm osm-prom-configmap
 ```
-
-Add two jobs:
-
+Add the following jobs:
 ```yaml
 - job_name: node-exporter
   static_configs:
   - targets: ['<cluster-1>:30091', '<cluster-2>:30091']
-- job_name: kube-state-metrics 
+- job_name: kube-state-metrics
   static_configs:
   - targets: ['<cluster-1>:30092', '<cluster-2>:30092']
 ```
 
-Then restart pod by deleting it (usually `prometheus-0`)
+### 3. Restart Prometheus Pod
+Delete the Prometheus pod (usually `prometheus-0`) to apply changes.
 
-To test, first you need to create a temporary pod in the namespace:
-
+### 4. Test Prometheus Metrics
+Create a temporary pod:
 ```bash
 kubectl run -n osm tmp --rm -it --image=curlimages/curl -- sh
 ```
-
-Then, you can run this line to get metrics (you should get one metric per cluster)
-
+Query metrics:
 ```bash
 curl "http://prometheus:9090/api/v1/query?query=kube_node_status_allocatable\{resource='cpu'\}"
 ```
 
-## Add SPM module
+---
 
-Build SPM (can be done on local machine if docker is installed)
+## SPM Module Integration
 
+### 1. Build SPM Image
 ```bash
 docker build -t <osm_host>:5000/spm:dev .
 ```
+Use `--no-cache` if the image is not updating correctly.
 
-When updating the image, `--no-cache` option might be needed if not updated correctly.
-
-Then, push to local repository:
-
+### 2. Push SPM Image to Local Registry
 ```bash
 docker push <osm_host>:5000/spm:dev
 ```
 
-If pushing from another device, need to add this to `/etc/docker/daemon.json` (Linux):
-
+### 3. Configure Docker for Remote Hosts
+If pushing from another device, add the following to `/etc/docker/daemon.json` (Linux):
 ```json
 {
   "insecure-registries": ["<remote-host-ip>:5000"]
 }
 ```
+Restart Docker:
+```bash
+sudo systemctl restart docker
+```
 
-Then restart docker with `sudo systemctl restart docker`.
-
-To check images on local docker repo:
-
+### 4. Verify Local Docker Registry
+List images:
 ```bash
 curl http://localhost:5000/v2/_catalog
 ```
-
-And for tags:
-
+List tags:
 ```bash
 curl http://localhost:5000/v2/<image>/tags/list
 ```
 
-We also want to build images with our version of the LCM module:
-
+### 5. Build and Push Custom LCM Image
 ```bash
-# Create local HTTP server for artifacts
+# Start local HTTP server for artifacts
 ./devops/tools/local-build.sh --run-httpserver
-# Might need to remove already existing artifiacts
+
+# Clean existing artifacts
 rm $HOME/.osm/httpd/*.deb
-# Run stage-2 build for LCM and its dependencies (N2VC & common)
+
+# Build LCM and dependencies
 ./devops/tools/local-build.sh --module common,N2VC,LCM stage-2
-# Run stage-3 build for LCM
 ./devops/tools/local-build.sh --module LCM stage-3
-```
 
-Our image of LCM should be available using `docker images` under the name `opensourcemano/lcm:devel`
-
-We tag it to the correct name and push it to our docker repository:
-
-```bash
+# Tag and push LCM image
 docker tag opensourcemano/lcm:devel <osm_host>:5000/lcm-fix:dev
 docker push <osm_host>:5000/lcm-fix:dev
 ```
 
-Then, we want to add our module to the OSM helm chart:
-
+### 6. Update OSM Helm Chart
 ```bash
+# Copy SPM YAML files
 mkdir devops/installers/helm/osm/templates/spm
 cp spm-*.yaml devops/installers/helm/osm/templates/spm
+
+# Update LCM image reference in `devops/installers/helm/osm/values.yaml`
 ```
-
-As well as modifiy the reference of the LCM image in `devops/installers/helm/osm/values.yaml`. Replace lcm: image: {} by:
-
+Replace the LCM image section with:
 ```yaml
 lcm:
-    ...
-    image:
-        repository: localhost:5000/lcm-fix
-        tag: "dev"
-    ...
+  image:
+    repository: localhost:5000/lcm-fix
+    tag: "dev"
 ```
 
-Then, we can update the helm chart:
-
+### 7. Upgrade OSM Helm Chart
 ```bash
 helm -n osm upgrade osm devops/installers/helm/osm
 ```
 
-## Test placement
+---
 
-Add bitnami repo:
+## Testing Service Placement
 
+### 1. Add Bitnami Helm Repository
 ```bash
 osm repo-add --type helm-chart --description "Bitnami repo" bitnami oci://registry-1.docker.io/bitnamichart
 ```
 
-Add descriptors:
-
+### 2. Create VNFD and NSD
 ```bash
 osm vnfd-create vnfd.yaml
 osm nsd-create nsd.yaml
 ```
 
-Then, NS instance:
-
+### 3. Deploy Network Service
 ```bash
 osm ns-create --ns_name test --nsd_name nginx_ns --vim_account vim-1 --config '{placement-engine: PLA}'
 ```
 
-Can check placement in SPM logs:
-
+### 4. Check SPM Logs
 ```bash
-kubectl -n osm logs <smp-pod>
+kubectl -n osm logs <spm-pod>
 ```
 
-And on microk8s clusters:
-
+### 5. Verify Deployment on MicroK8s
 ```bash
 microk8s kubectl -n <osm_ns> get pods
 ```
+Use `microk8s kubectl get ns` to find the namespace.
 
-You can use `microk8s kubectl get ns` to find the namespace
-
-
+---
